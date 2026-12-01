@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using OnlineStore.API.Authentication;
 using OnlineStore.API.Data;
 using OnlineStore.API.Middleware;
 using OnlineStore.API.Repositories;
@@ -30,6 +31,8 @@ builder.Services.AddDbContext<StoreDbContext>(options =>
 
 builder.Services.AddDbContext<StoreAuthDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("StoreAuthConnection")));
+
+builder.Services.AddScoped<JwtTokenService>();
 
 var app = builder.Build();
 

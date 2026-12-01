@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
 using OnlineStore.API.Models.DTOs;
 using OnlineStore.API.Repositories;
+using OnlineStore.API.Authentication;
 
 namespace OnlineStore.API.Controllers
 {
@@ -13,11 +14,13 @@ namespace OnlineStore.API.Controllers
     {
         private readonly UserManager<IdentityUser> userManager;
         private readonly ITokenRepository tokenRepository;
+        private readonly JwtTokenService jwtTokenService;
 
-        public AuthController(UserManager<IdentityUser> userManager, ITokenRepository tokenRepository)
+        public AuthController(UserManager<IdentityUser> userManager, ITokenRepository tokenRepository, JwtTokenService jwtTokenService)
         {
             this.userManager = userManager;
             this.tokenRepository = tokenRepository;
+            this.jwtTokenService = jwtTokenService;
         }
 
         [HttpPost]
@@ -48,31 +51,29 @@ namespace OnlineStore.API.Controllers
         [Route("Login")]
         public async Task<IActionResult> Login([FromBody] LoginRequestDto loginRequestDto)
         {
+            // check if the login request dto already exists in the database or not using FindByEmailAsync
             var user = await userManager.FindByEmailAsync(loginRequestDto.Username);
             if (user != null)
-
             {
-                var checkPasswordResult = await userManager.CheckPasswordAsync(user, loginRequestDto.Password);
-                if (checkPasswordResult)
+                var isPasswordCorrect = await userManager.CheckPasswordAsync(user, loginRequestDto.Password);
+                if (isPasswordCorrect)
                 {
-                    // Get the roles for this user
-                    var roles = await userManager.GetRolesAsync(user);  // CheckPasswordAsync is an ASP.NET Core Identity method that verifies whether a given password matches the hashed password stored for a user.
-
-                    // create token
-                    if (roles != null)
+                    var token = jwtTokenService.GenerateToken(user.Id, user.Email);
+                    return Ok(new
                     {
-                        var jwtToken = tokenRepository.CreateJWTToken(user, roles.ToList());
-                        var response = new LoginResponseDto
-                        {
-                            JwtToken = jwtToken
-                        };
-                        return Ok(response);        // Remember that whatever sent to Ok () will be serialized to JSON and sent back to the client as the response body.
-                    }
-                    // You can use the response which comes in the Swagger to test the API in Postman. You can copy the JWT token from the response and use it in the Authorization header of subsequent requests to access protected endpoints.
+                        Message = "Person has been logged in",
+                        Token = token
+                    });
+                }
+                else
+                {
+                    return BadRequest("The Password is incorrect");
                 }
             }
-            // Implementation for login logic
-            return Ok(new { Message = "Invalid User Name or Password." });
+            else
+            {
+                return BadRequest("Invalid User Name or Password.");
+            }
         }
     }
 }
