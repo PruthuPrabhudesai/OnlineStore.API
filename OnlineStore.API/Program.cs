@@ -8,6 +8,8 @@ using System.Diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddHttpClient();
+
 builder.Services.AddTransient<GlobalExceptionMiddleware>();
 
 builder.Services.AddEndpointsApiExplorer();
@@ -87,6 +89,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
+// Creates controller objects and maps incoming requests to the appropriate controller actions based on routing configuration.
 app.UseRouting();
 
 app.UseAuthentication();
