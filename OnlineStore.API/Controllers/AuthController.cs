@@ -2,9 +2,10 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
+using OnlineStore.API.Authentication;
 using OnlineStore.API.Models.DTOs;
 using OnlineStore.API.Repositories;
-using OnlineStore.API.Authentication;
+using System.Net.Http.Headers;
 
 namespace OnlineStore.API.Controllers
 {
@@ -15,12 +16,14 @@ namespace OnlineStore.API.Controllers
         private readonly UserManager<IdentityUser> userManager;
         private readonly ITokenRepository tokenRepository;
         private readonly JwtTokenService jwtTokenService;
+        private readonly HttpClient _httpClient;
 
-        public AuthController(UserManager<IdentityUser> userManager, ITokenRepository tokenRepository, JwtTokenService jwtTokenService)
+        public AuthController(UserManager<IdentityUser> userManager, ITokenRepository tokenRepository, JwtTokenService jwtTokenService, HttpClient httpClient)
         {
             this.userManager = userManager;
             this.tokenRepository = tokenRepository;
             this.jwtTokenService = jwtTokenService;
+            _httpClient = httpClient;
         }
 
         [HttpPost]
@@ -59,10 +62,15 @@ namespace OnlineStore.API.Controllers
                 if (isPasswordCorrect)
                 {
                     var token = jwtTokenService.GenerateToken(user.Id, user.Email);
+                    var request = new HttpRequestMessage(HttpMethod.Post, "https://localhost:7144/api/JwtValidations/validate");
+                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                    var response = await _httpClient.SendAsync(request);
+                    var result = await response.Content.ReadAsStringAsync();
                     return Ok(new
                     {
                         Message = "Person has been logged in",
-                        Token = token
+                        Token = token,
+                        Result = result
                     });
                 }
                 else
