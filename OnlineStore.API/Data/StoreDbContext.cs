@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore; 
+﻿using Microsoft.EntityFrameworkCore;
+using OnlineStore.API.Models;
 
 namespace OnlineStore.API.Data
 {
@@ -7,6 +8,20 @@ namespace OnlineStore.API.Data
         public StoreDbContext(DbContextOptions<StoreDbContext> dbContextOptions) : base(dbContextOptions)
         {
             
+        }
+        // Product Catalog tables
+        public DbSet<Category> Categories => Set<Category>();
+
+        public DbSet<Product> Products => Set<Product>();
+
+        public DbSet<ProductCategory> ProductCategories => Set<ProductCategory>();
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.ApplyConfigurationsFromAssembly(
+                typeof(StoreDbContext).Assembly);
         }
     }
 }
