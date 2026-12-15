@@ -47,7 +47,7 @@ namespace OnlineStore.API.Controllers
                     }
                 }
             }
-            return BadRequest("Something went wrong while adding roles.");
+            return BadRequest("Something went wrong while adding role.");
         }
 
         [HttpPost]
