@@ -1,0 +1,1 @@
+CQRS and Mediator Pattern: Implementing the CQRS (Command Query Responsibility Segregation) pattern along with the Mediator pattern can help in separating the read and write operations, making the application more maintainable and scalable. This can be particularly useful for complex business logic and workflows.
