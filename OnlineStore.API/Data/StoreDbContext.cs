@@ -20,8 +20,7 @@ namespace OnlineStore.API.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.ApplyConfigurationsFromAssembly(
-                typeof(StoreDbContext).Assembly);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(StoreDbContext).Assembly);  // Applies, all the configurations from the same assembly as StoreDbContext. Remember, any class implementing IEntityTypeConfiguration<TEntity> becomes a configuration class.
         }
     }
 }
